@@ -42,14 +42,14 @@ if ( ! class_exists( 'T4BNT_WP_Enqueue' ) ) {
     
             if ( $t4bnt_enable == 'on' ) {
                 if ( $ticker_effect == 'scroll' ) {
-                    wp_enqueue_script( 't4bnt-script', T4BNT_PLUGIN_URL . 'assets/js/t4bnt.liscroll.js', array('jquery'), '1.4.5', ['in_footer' => true] );
+                    wp_enqueue_script( 't4bnt-script', T4BNT_PLUGIN_URL . 'assets/js/t4bnt.liscroll.js', array('jquery'), T4BNT_PLUGIN_VERSION, ['in_footer' => true] );
                 } else {
-                    wp_enqueue_script( 't4bnt-script', T4BNT_PLUGIN_URL . 'assets/js/t4bnt.atickers.js', array('jquery'), '1.4.5', ['in_footer' => true] );
+                    wp_enqueue_script( 't4bnt-script', T4BNT_PLUGIN_URL . 'assets/js/t4bnt.atickers.js', array('jquery'), T4BNT_PLUGIN_VERSION, ['in_footer' => true] );
                 }
                 if ( $ticker_effect == 'scroll' ) {
-                    wp_enqueue_style( 't4bnt-style', T4BNT_PLUGIN_URL . 'assets/css/t4bnt-styles.css', [], '1.4.5' );
+                    wp_enqueue_style( 't4bnt-style', T4BNT_PLUGIN_URL . 'assets/css/t4bnt-styles.css', [], T4BNT_PLUGIN_VERSION );
                 } else {
-                    wp_enqueue_style( 't4bnt-style', T4BNT_PLUGIN_URL . 'assets/css/t4bnt-scroll.css', [], '1.4.5' );
+                    wp_enqueue_style( 't4bnt-style', T4BNT_PLUGIN_URL . 'assets/css/t4bnt-scroll.css', [], T4BNT_PLUGIN_VERSION );
                 }
             }
         }

@@ -50,8 +50,8 @@ if (!class_exists('T4BNT_WeDevs_Settings_API')):
                 return;
             }
             wp_enqueue_script('jquery');
-            wp_enqueue_script('t4bnt-admin', T4BNT_PLUGIN_URL . 'assets/js/t4bnt-admin.js', array('jquery'), '1.4.5', array('in_footer' => true));
-            wp_enqueue_style('t4bnt-admin', T4BNT_PLUGIN_URL . 'assets/css/t4bnt-admin.css', array(), '1.4.5');
+            wp_enqueue_script('t4bnt-admin', T4BNT_PLUGIN_URL . 'assets/js/t4bnt-admin.js', array('jquery'), T4BNT_PLUGIN_VERSION, array('in_footer' => true));
+            wp_enqueue_style('t4bnt-admin', T4BNT_PLUGIN_URL . 'assets/css/t4bnt-admin.css', array(), T4BNT_PLUGIN_VERSION);
         }
         /**
          * Set settings sections

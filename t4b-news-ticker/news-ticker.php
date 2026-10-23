@@ -14,16 +14,18 @@
  * License URI:       https://www.gnu.org/licenses/gpl-2.0.html
  */
 
-if ( ! defined( 'ABSPATH' ) ) {
-	exit; // Exit if accessed directly
+if (!defined('ABSPATH')) {
+    exit; // Exit if accessed directly
 }
 
-if ( ! class_exists('T4BNT_Index') ) {
-    class T4BNT_Index {
+if (!class_exists('T4BNT_Index')) {
+    class T4BNT_Index
+    {
 
         private static $instance;
 
-        private function __construct() {
+        private function __construct()
+        {
             // Define plugin-specific constants.
             $this->define_constants();
 
@@ -31,8 +33,9 @@ if ( ! class_exists('T4BNT_Index') ) {
             $this->required_files();
         }
 
-        public static function get_instances() {
-            if ( self::$instance ) {
+        public static function get_instances()
+        {
+            if (self::$instance) {
                 return self::$instance;
             }
 
@@ -54,10 +57,13 @@ if ( ! class_exists('T4BNT_Index') ) {
          *
          * @return void
          */
-        private function define_constants() {
-			define( 'T4BNT_PLUGIN_PATH', plugin_dir_path( __FILE__ ) );
-			define( 'T4BNT_PLUGIN_URL', plugin_dir_url( __FILE__ ) );
-			define( 'T4BNT_AUF', __FILE__ );
+        private function define_constants()
+        {
+            define('T4BNT_PLUGIN_VERSION', '1.4.5');
+            define('T4BNT_LAST_UPDATED', '9 May, 2026');
+            define('T4BNT_PLUGIN_PATH', plugin_dir_path(__FILE__));
+            define('T4BNT_PLUGIN_URL', plugin_dir_url(__FILE__));
+            define('T4BNT_AUF', __FILE__);
         }
 
         /**
@@ -65,7 +71,8 @@ if ( ! class_exists('T4BNT_Index') ) {
          *
          * @return void
          */
-        private function required_files() {
+        private function required_files()
+        {
             // Initialize the plugin
             require_once T4BNT_PLUGIN_PATH . 'inc/init-t4bnt.php';
         }

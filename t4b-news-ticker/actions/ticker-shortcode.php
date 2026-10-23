@@ -210,7 +210,7 @@ if (!class_exists('T4BNT_Shortcode')) {
 				if (wp_script_is('t4bnt-script', 'enqueued')) {
 					wp_add_inline_script('t4bnt-script', $script);
 				} else {
-					wp_register_script('t4bnt-init', false, [], '1.4.5', ['in_footer' => true]);
+					wp_register_script('t4bnt-init', false, [], T4BNT_PLUGIN_VERSION, ['in_footer' => true]);
 					wp_enqueue_script('t4bnt-init');
 					wp_add_inline_script('t4bnt-init', $script);
 				}

@@ -124,23 +124,25 @@ if (!class_exists('T4BNT_Sidebar')) {
             if ($show_info) {
                 $content .= '<div id="t4bntusage-info" class="t4bntusage-sidebar">' .
                     sprintf(
-                        /* translators: %1$s: URL for Realwebcare website, %2$s: URL for Realwebcare Facebook page, %3$s: URL for plugin support page, %4$s: URL for plugin review page */
+                        /* translators: %1$s: T4BNT_PLUGIN_VERSION, %2$s: T4BNT_LAST_UPDATED, %3$s: URL for Realwebcare website, %4$s: URL for Realwebcare Facebook page, %5$s: URL for plugin support page, %6$s: URL for dedicated support page, %7$s: URL for plugin review page */
                         __(
                             '<h3>Plugin Info</h3>
                             <ul class="t4bntusage-list">
                                 <li>T4B News Ticker</li>
-                                <li>Version: 1.4.5</li>
+                                <li>Version: %1$s</li>
                                 <li>Scripts: PHP + CSS + JS</li>
                                 <li>Requires: WordPress 5.4+</li>
                                 <li>First release: 29 December, 2014</li>
-                                <li>Last Update: 9 May, 2026</li>
-                                <li>By: <a href="%1$s" target="_blank">Realwebcare</a></li>
-                                <li>Facebook Page: <a href="%2$s" target="_blank">Realwebcare</a></li>
-                                <li>Need Help? <a href="%3$s" target="_blank">Support</a> | <a href="%4$s" target="_blank">Dedicated Support</a></li>
-                                <li>Like it? Please leave us a <a target="_blank" href="%5$s">★★★★★</a> rating. We highly appreciate your support!</li>
+                                <li>Last Update: %2$s</li>
+                                <li>By: <a href="%3$s" target="_blank">Realwebcare</a></li>
+                                <li>Facebook Page: <a href="%4$s" target="_blank">Realwebcare</a></li>
+                                <li>Need Help? <a href="%5$s" target="_blank">Support</a> | <a href="%6$s" target="_blank">Dedicated Support</a></li>
+                                <li>Like it? Please leave us a <a target="_blank" href="%7$s">★★★★★</a> rating. We highly appreciate your support!</li>
                             </ul>',
                             't4b-news-ticker'
                         ),
+                        T4BNT_PLUGIN_VERSION,
+                        T4BNT_LAST_UPDATED,
                         esc_url('https://www.realwebcare.com/'),
                         esc_url('https://www.facebook.com/realwebcare'),
                         esc_url('https://wordpress.org/support/plugin/t4b-news-ticker/'),
