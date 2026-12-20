@@ -1,10 +1,10 @@
 <?php
 /*
  * Plugin Name:       T4B News Ticker
- * Plugin URI:        http://wordpress.org/plugins/t4b-news-ticker/
+ * Plugin URI:        https://wordpress.org/plugins/t4b-news-ticker/
  * Description:       T4B News Ticker is a flexible and easy to use WordPress plugin that allow you to make horizontal News Ticker.
- * Version:           1.4.5
- * Requires at least: 5.2
+ * Version:           1.5.0
+ * Requires at least: 6.0
  * Requires PHP:      7.4
  * Author:            Realwebcare
  * Author URI:        https://www.realwebcare.com/
@@ -59,8 +59,8 @@ if (!class_exists('T4BNT_Index')) {
          */
         private function define_constants()
         {
-            define('T4BNT_PLUGIN_VERSION', '1.4.5');
-            define('T4BNT_LAST_UPDATED', '9 May, 2026');
+            define('T4BNT_PLUGIN_VERSION', '1.5.0');
+            define('T4BNT_LAST_UPDATED', '20 December, 2026');
             define('T4BNT_PLUGIN_PATH', plugin_dir_path(__FILE__));
             define('T4BNT_PLUGIN_URL', plugin_dir_url(__FILE__));
             define('T4BNT_AUF', __FILE__);

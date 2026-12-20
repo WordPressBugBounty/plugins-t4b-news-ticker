@@ -1,60 +1,64 @@
 === T4B News Ticker - Responsive News Scroller, Slider, and Animations ===
 Contributors: realwebcare
-Tags: news ticker, scroll, ticker, breaking news, trending
-Requires at least: 5.2
-Tested up to: 7.0
-Stable Tag: 1.4.5
+Tags: news ticker, scroll, ticker, breaking news, elementor
+Requires at least: 6.0
+Tested up to: 7.2
+Stable Tag: 1.5.0
 Requires PHP: 7.4
 Donate link: https://item.realwebcare.com/checkout/buy/d18dfcb8-ea0d-40f6-ac66-c495d7c45f86
 License: GPLv2 or later
-License URI: http://www.gnu.org/licenses/gpl-2.0.html
+License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
 
-Display breaking news, trending posts, or custom text with this fast WordPress news ticker plugin. Grab attention using 4 scrolling animations.
+Add breaking news, posts, or custom text with a fast WordPress news ticker. 4 animations, Gutenberg block, Elementor widget, and shortcode.
 
 == Description ==
-### Grab Attention with a Scrolling News Ticker
-**T4B News Ticker** makes it incredibly easy to add a breaking news bar or scrolling text to your website. It is the perfect tool to highlight your latest updates, special announcements, or trending posts. You can keep your visitors engaged by choosing from four smooth animation styles: fade, slide, ticker, and scroll.
+
+### Add a Clean Scrolling News Ticker to WordPress
+**T4B News Ticker** lets you put a breaking news bar, site announcement, or scrolling post list anywhere on your WordPress site without slowing down your pages. Pick from four animations: fade, slide, ticker, and scroll.
+
+Scripts and styles only load on pages that actually display the ticker, so the rest of your site stays light.
 
 [FREE VERSION DEMO](https://www.realwebcare.com/demo/t4b-news-ticker-responsive-news-scroller-slider-and-animations/) | [PRO VERSION DEMO](https://www.realwebcare.com/demo/?product_id=t4b-news-ticker-pro) | [EXPLORE PRO](https://www.realwebcare.com/item/wp-news-ticker-t4b-news-ticker-pro-dynamic-scrolling-plugin/) | [TEST DRIVE PRO](https://sandbox.realwebcare.com/sandbox-demo-creator-t4b-news-ticker/)
 
 = Watch Free Version Video Walkthrough =
 https://youtu.be/CX72IvU51SY
 
-### Show Any Content You Want
-You have full control over what scrolls across the screen. Display your recent blog posts based on specific categories or tags. If you want to promote a sale or a custom link, you can easily type your own custom text messages right from your WordPress dashboard. This flexibility helps you direct traffic exactly where you want it.
+### Works with Gutenberg, Elementor, and Shortcodes
+You no longer have to copy and paste a shortcode every time. Add your news ticker the way you already build pages:
 
-### Easy Design Control and Setup
-Make the news slider match your website perfectly. You can easily change the scrolling speed, font colors, and text sizes from the plugin settings. Once you are happy with the design, just copy the provided shortcode and paste it into any page, post, or widget area to display your custom news ticker.
+* **Gutenberg Block:** Insert the T4B News Ticker block right inside the WordPress editor.
+* **Elementor Widget:** Drag and drop the T4B News Ticker widget onto any Elementor page. It only loads when Elementor is active, so there is no extra weight on sites without Elementor.
+* **Shortcode:** Still prefer shortcodes or theme templates? Use `[t4b-ticker]` anywhere.
 
-<blockquote>
-<h3>Get More Power with Premium</h3>
-<p>Need more features? T4B News Ticker Pro gives you advanced controls, custom styling options, and premium support to build the ultimate news slider for your visitors.</p>
-<p><strong>Premium features include:</strong></p>
-<ul>
-<li>Save time with 12 ready-to-use design templates.</li>
-<li>Get 7 beautiful animation effects to stand out.</li>
-<li>Pull scrolling text data automatically from RSS feeds or JSON.</li>
-<li>Continuous smooth scrolling without any breaks.</li>
-<li>Export and import your custom ticker settings between websites.</li>
-<li>Build and display multiple different news tickers on the same page.</li>
-<li>Duplicate existing tickers with one click.</li>
-<li>Full support for Right-to-Left (RTL) languages.</li>
-</ul>
-<p><a href="https://www.realwebcare.com/item/wp-news-ticker-t4b-news-ticker-pro-dynamic-scrolling-plugin/">Explore Premium features</a></p>
-</blockquote>
+Change the ticker title right from the block or widget sidebar. When your content comes from categories or tags, you can also adjust the post order, sorting, and post limit directly in the sidebar.
 
-[**Click to Watch Pro Version Walkthrough**](https://www.youtube.com/watch?v=IR-K0KuQ8Fc)
+### Choose What Shows in the Ticker
+Show your latest posts from a specific category or tag, or write your own custom text lines with links right in the dashboard. It works well for breaking news, sales alerts, event notices, or featured blog posts.
 
+### Key Features
+* **Fast Setup:** Get a horizontal news scroller running in minutes.
+* **4 Animation Effects:** Fade, slide, ticker, and scroll styles.
+* **3 Content Options:** Latest posts by category, posts by tag, or custom text with links.
+* **Gutenberg, Elementor, and Shortcode:** Use the block, widget, or `[t4b-ticker]` shortcode.
+* **Multiple Placements Per Page:** Show the ticker more than once on the same page without ID conflicts.
+* **Speed and Order Controls:** Set scrolling speed, pause delay, post count, and post order (including random).
+* **Keyboard-Friendly Controls:** Visitors can pause, play, or jump between items in scroll mode, with SVG icons and reduced-motion support.
+* **Smart Asset Loading:** CSS and JS load only on pages that show the ticker.
 
-== Key Features ==
-* **Quick Setup:** Create a horizontal news ticker in just a few minutes.
-* **Multiple Animations:** Choose from fade, slide, standard ticker, or scroll styles.
-* **Flexible Content:** Show your latest posts by category, tag, or display custom text links.
-* **Speed Control:** Adjust how fast the scrolling text moves to ensure easy reading.
-* **Smart Ordering:** Control exactly how many posts to show and in what order.
-* **Visitor Controls:** Let users pause, play, or skip the news items (available in scroll mode).
-* **Simple Shortcode:** Place your news slider anywhere on your site using a simple shortcode.
+### Want More Options? Check Out T4B News Ticker Pro
+> If you need custom styling, more than one saved ticker, or external feeds, **T4B News Ticker Pro** covers that.
+>
+> * 12 ready-to-use design templates and custom color and font options.
+> * 7 animation effects, including continuous looping scroll without gaps.
+> * Pull headlines from RSS feeds or JSON sources.
+> * Build and show multiple different saved tickers across your site.
+> * One-click ticker duplication, plus export and import between sites.
+> * Full Right-to-Left (RTL) language support.
+>
+> [Explore T4B News Ticker Pro](https://www.realwebcare.com/item/wp-news-ticker-t4b-news-ticker-pro-dynamic-scrolling-plugin/)
+
+[Watch the Pro Walkthrough](https://www.youtube.com/watch?v=IR-K0KuQ8Fc)
 
 
 == Installation ==
@@ -65,7 +69,7 @@ T4B News Ticker can be installed in two convenient ways: manually or directly fr
 2. Navigate to "Plugins" in the left menu and click "Add New."
 3. Click "Upload Plugin" and choose the t4b-news-ticker.zip file. Click "Install Now."
 4. Once installed, activate the plugin.
-5. Configure the ticker settings under "Settings" >> "Ticker Settings."
+5. Configure the ticker settings under "T4B Ticker" in the WordPress admin menu.
 
 **Installation from WordPress Plugin Directory:**
 1. Log in to your WordPress admin dashboard.
@@ -73,15 +77,27 @@ T4B News Ticker can be installed in two convenient ways: manually or directly fr
 3. In the search field, type "T4B News Ticker" and press Enter.
 4. Locate the plugin in the search results and click the "Install Now" button.
 5. After installation, activate the plugin.
-6. Configure the ticker settings under "Settings" >> "Ticker Settings."
+6. Configure the ticker settings under "T4B Ticker" in the WordPress admin menu.
 
 
 == Upgrade Notice ==
+
+= 1.5.0 =
+* Security fixes, WordPress 7.2 and PHP 8.3 to 8.6 compatibility updates, a new Gutenberg block, a basic Elementor widget, and accessibility improvements.
 
 = 1.4.5 =
 * Important maintenance update: removed outdated legacy migration routine to prevent unintended settings reset after updates and preserve custom ticker text.
 
 == Changelog ==
+
+= 1.5.0 (20 December, 2026) =
+* `Added:` Basic Gutenberg block and Elementor widget (Elementor support loads only when Elementor is active).
+* `Improved:` Scripts and styles now load only on pages that actually show the ticker.
+* `Improved:` Multiple tickers can now sit on the same page without ID conflicts.
+* `Improved:` Better accessibility with keyboard-friendly SVG scroll buttons, ARIA labels, and reduced-motion support.
+* `Improved:` Updated admin menu icon, clipboard copy for the shortcode, and cleaner jQuery code for WordPress 7.2.
+* `Fixed:` Several security, sanitization, output escaping, and PHP 8.3+ compatibility issues.
+* `Fixed:` Review notice timing bug, broken target="_blank" link attribute, and output buffering when the ticker is hidden.
 
 = 1.4.5 (9 May, 2026) =
 * `Fixed:` Removed outdated one-time migration execution from plugin load process to prevent custom text and content settings from being overwritten during updates.
@@ -153,7 +169,7 @@ T4B News Ticker can be installed in two convenient ways: manually or directly fr
 
 = 1.2.7 (11 February, 2023) =
 * 10th release.
-* Full width issue for fade, slide or ticker animatation effect are solved.
+* Full width issue for fade, slide or ticker animation effect are solved.
 * Make compatible with the latest version of WordPress.
 
 = 1.2.6 (15 August, 2022) =
@@ -178,7 +194,7 @@ T4B News Ticker can be installed in two convenient ways: manually or directly fr
 * Open in new tab option added.
 * Fixed some bugs.
 
-= 1.2.1 (17 JUne, 2019) = 
+= 1.2.1 (17 June, 2019) = 
 * 4th release.
 * Increased ticker height.
 * Released the pro version.
@@ -199,26 +215,26 @@ T4B News Ticker can be installed in two convenient ways: manually or directly fr
 
 == Frequently Asked Questions ==
 
-= What types of content can I display in the ticker? =  
-You can display content from specific post categories or tags with associated links. The plugin also supports custom content that you can compose using the WordPress post editor.
+= Does T4B News Ticker work with Gutenberg and Elementor? =
+Yes. Version 1.5.0 includes a Gutenberg block and a basic Elementor widget. Both pull your design, animation, and content source from the T4B Ticker settings page, and you can override the title (plus post order and limit for category or tag tickers) in the sidebar. The Elementor widget only loads when Elementor is active.
 
-= How do I customize the ticker's appearance? =  
-You can adjust the ticker's scrolling speed, set the time between fades, and customize the typography to match your website's design. Additional customization options are available in the premium version.
+= What types of content can I display in the ticker? =
+You can show posts from a specific category or tag, or enter custom text with links using the WordPress editor inside plugin settings.
 
-= What animation effects are available in the free version? =  
-The free version offers four animation effects: fade, slide, ticker, and scroll. These can be selected to suit your website's style.
+= How do I change the ticker's look or animation speed? =
+From the T4B Ticker settings page, you can pick one of four animations (fade, slide, ticker, or scroll) and adjust scrolling speed and fade delay. Color, font, and template options are available in the Pro version.
 
-= How do I use the shortcode to display the ticker? =  
-After creating a ticker, copy the generated shortcode and paste it into any post, page, or theme file where you want the ticker to appear.
+= How do I use the shortcode? =
+Paste `[t4b-ticker]` into any post, page, widget area, or theme file using `do_shortcode('[t4b-ticker]')`. You can also use the Gutenberg block or Elementor widget instead.
 
-= Is the plugin compatible with Right-to-Left (RTL) languages? =  
-RTL language support is available in the premium version of the plugin.
+= Does it support Right-to-Left (RTL) languages? =
+RTL support is available in T4B News Ticker Pro.
 
-= Can I display news from external sources like RSS feeds or JSON data? =  
-This feature is available in the premium version. You can display tickers using RSS feeds or JSON data for dynamic content updates.
+= Can I load news from RSS feeds or JSON? =
+Yes, RSS feed and JSON sources are available in the Pro version.
 
-= What should I do if the ticker is not displaying correctly? =  
-Ensure that the shortcode is correctly placed and the plugin is active. If the issue persists, check for conflicts with other plugins or themes. For further assistance, visit the support forum or contact us directly.
+= What should I do if the ticker does not show up? =
+Make sure the plugin is active and the ticker is turned on under T4B Ticker settings. If it is set to show on the homepage only, it will not appear on inner pages. If it still looks off, test for a theme or plugin conflict, or post in the [WordPress.org support forum](https://wordpress.org/support/plugin/t4b-news-ticker/).
 
 
 = Credits =

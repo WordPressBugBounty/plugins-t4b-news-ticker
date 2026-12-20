@@ -1,5 +1,5 @@
 /*!
- *  T4B News Ticker v1.4.5 - 9 May, 2026
+ *  T4B News Ticker v1.5.0 - 20 December, 2026
  *  by @realwebcare - https://www.realwebcare.com/
  */
 
@@ -606,6 +606,13 @@
 /* // Help */
 
 /* Plugin Card */
+.t4b-ticker_page_t4bnt-plugins #plugin-list {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 10px;
+}
 .toplevel_page_t4bnt-settings .wp-submenu li:nth-of-type(3) a:after {
     border-bottom: 1px solid #fff3;
     content: "";
@@ -616,6 +623,11 @@
 }
 .plugin-card.t4bnt-plugin-card .plugin-card-top {
     min-height: 206px
+}
+.plugin-card.t4bnt-plugin-card .plugin-action-buttons .t4bnt-action-separator {
+    border-bottom: 1px solid #dcdcde;
+    padding-bottom: 10px;
+    margin-bottom: 10px;
 }
 
 /* Review */

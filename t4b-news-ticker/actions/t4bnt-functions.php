@@ -6,7 +6,7 @@
  * It includes methods for modifying the ticker query, retrieving post categories,
  * and generating JavaScript for ticker effects.
  *
- * @package T4B News Ticker v1.4.5 - 9 May, 2026
+ * @package T4B News Ticker v1.5.0 - 20 December, 2026
  * @link https://www.realwebcare.com/
  */
 if (!defined('ABSPATH')) {
@@ -21,7 +21,6 @@ if (!class_exists('T4BNT_Functions')) {
 
         private function __construct()
         {
-            add_action('pre_get_posts', array($this, 't4bnt_modify_ticker_query'));
         }
 
         public static function get_instances()
@@ -33,22 +32,6 @@ if (!class_exists('T4BNT_Functions')) {
             self::$instance = new self();
 
             return self::$instance;
-        }
-
-        /**
-         * Modifies the main query for news ticker posts.
-         * This function ensures that the ticker posts query is not modified on category and tag pages.
-         * It is hooked into the 'pre_get_posts' action to filter the query before it's executed.
-         *
-         * @param WP_Query $query The query object that is being modified.
-         * @return void
-         */
-        function t4bnt_modify_ticker_query($query)
-        {
-            // Check if it's not the admin area, it's the main query, and the page is either a category or tag page
-            if (!is_admin() && $query->is_main_query() && ($query->is_category() || $query->is_tag())) {
-                return; // Do not alter the main query on category and tag pages
-            }
         }
 
         public function t4bnt_sanitize_float($value, $option)
@@ -80,7 +63,7 @@ if (!class_exists('T4BNT_Functions')) {
             );
 
             $post_categories = get_categories($args);
-            $categories = array("Select a category");
+            $categories = array(__('Select a category', 't4b-news-ticker'));
 
             foreach ($post_categories as $category) {
                 $categories[$category->cat_ID] = $category->name;
@@ -93,25 +76,29 @@ if (!class_exists('T4BNT_Functions')) {
          * Generates the JavaScript for the scroll effect of the news ticker.
          *
          * @param array $settings An associative array of settings for the ticker. Default settings include:
-         * 		- 'speed' (scroll speed)
+         *      - 'id' (unique HTML id of the ticker list element)
+         *      - 'speed' (scroll speed)
          *      - 'control' (whether to show scroll controls)
          * @return string The JavaScript code to enable the scroll effect.
          */
-        function t4bnt_scroll_ticker_script($settings = array())
+        public function t4bnt_scroll_ticker_script($settings = array())
         {
+            $element_id = !empty($settings['id']) ? $settings['id'] : 'ticker';
+            $speed = isset($settings['speed']) ? floatval($settings['speed']) : 0.05;
+            $show_controls = (isset($settings['control']) && $settings['control'] === 'on');
+
             $script = 'jQuery(function($) {';
-            $script .= 'var $t = $("#ticker");';
+            $script .= 'var $t = $("#' . esc_js($element_id) . '");';
             $script .= 'if ($t.length && !$t.hasClass("t4bnt-initialized")) {';
             $script .= '$t.addClass("t4bnt-initialized").liScroll({';
-            $script .= 'travelocity: ' . esc_js($settings['speed']) . ',';
-            if (isset($settings['control']) && $settings['control'] == 'on') {
-                $script .= 'showControls: true';
+            $script .= 'travelocity: ' . $speed;
+            if ($show_controls) {
+                $script .= ', showControls: true';
             }
             $script .= '});';
             $script .= '}';
             $script .= '});';
 
-            // error_log('T4BNT: Scroll ticker script generated: ' . $script);
             return $script;
         }
 
@@ -119,27 +106,33 @@ if (!class_exists('T4BNT_Functions')) {
          * Generates the JavaScript for the non-scroll (ticker) effect of the news ticker.
          *
          * @param array $settings An associative array of settings for the ticker. Default settings include:
-         *		- 'speed' (ticker animation speed)
+         *      - 'id' (unique HTML id of the ticker list element)
+         *      - 'speed' (ticker animation speed)
          *      - 'title' (ticker title text)
          *      - 'effect' (type of animation effect)
          *      - 'timeout' (pause duration between items)
          * @return string The JavaScript code to enable the ticker effect.
          */
-        function t4bnt_non_scroll_switch($settings = array())
+        public function t4bnt_non_scroll_switch($settings = array())
         {
+            $element_id = !empty($settings['id']) ? $settings['id'] : 'ticker';
+            $speed = isset($settings['speed']) ? floatval($settings['speed']) : 0.10;
+            $title = isset($settings['title']) ? $settings['title'] : '';
+            $effect = isset($settings['effect']) ? $settings['effect'] : 'reveal';
+            $timeout = isset($settings['timeout']) ? absint($settings['timeout']) : 2000;
+
             $script = 'jQuery(function($) {';
-            $script .= 'var $t = $("#ticker");';
+            $script .= 'var $t = $("#' . esc_js($element_id) . '");';
             $script .= 'if ($t.length && !$t.hasClass("t4bnt-initialized")) {';
             $script .= '$t.addClass("t4bnt-initialized").ticker({';
-            $script .= 'speed: ' . esc_js($settings['speed']) . ',';
-            $script .= 'titleText: "' . esc_js($settings['title']) . '",';
-            $script .= 'displayType: "' . esc_js($settings['effect']) . '",';
-            $script .= 'pauseOnItems: ' . esc_js($settings['timeout']) . ',';
+            $script .= 'speed: ' . $speed . ',';
+            $script .= 'titleText: "' . esc_js($title) . '",';
+            $script .= 'displayType: "' . esc_js($effect) . '",';
+            $script .= 'pauseOnItems: ' . $timeout;
             $script .= '});';
             $script .= '}';
             $script .= '});';
 
-            // error_log('T4BNT: Non-scroll ticker script generated: ' . $script);
             return $script;
         }
     }

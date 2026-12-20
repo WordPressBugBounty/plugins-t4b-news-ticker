@@ -7,7 +7,7 @@
  * It provides flexibility to control the visibility of notes, plugin info, 
  * and allows for custom CSS class inclusion for styling.
  * 
- * @package T4B News Ticker v1.4.5 - 9 May, 2026
+ * @package T4B News Ticker v1.5.0 - 20 December, 2026
  * @link https://www.realwebcare.com/
  */
 if (!defined('ABSPATH'))
@@ -73,7 +73,7 @@ if (!class_exists('T4BNT_Sidebar')) {
                             <li>' . esc_html__('Save or publish the post or page.', 't4b-news-ticker') . '</li>
                         </ol>
                         <p>' . esc_html__('Once you\'ve saved or published the post or page, the news ticker shortcode will be processed and the news ticker will be displayed on the front end of your site.', 't4b-news-ticker') . '</p>
-                        <p><a class="btn-demo btn-top" href="' . esc_url('https://sandbox.realwebcare.com/sandbox-demo-creator-t4b-news-ticker/') . '" target="_blank">Test Drive Pro</a></p>
+                        <p><a class="btn-demo btn-top" href="' . esc_url('https://sandbox.realwebcare.com/sandbox-demo-creator-t4b-news-ticker/') . '" target="_blank" rel="noopener noreferrer">' . esc_html__('Test Drive Pro', 't4b-news-ticker') . '</a></p>
                     </div>
                 </div>';
             }
@@ -94,7 +94,7 @@ if (!class_exists('T4BNT_Sidebar')) {
                             <div class="t4bntusage-feature-body">
                                 <h3>T4B News Ticker Pro Features</h3>
                                 <div class="t4bnt">Pro version has been developed to present News Ticker more proficiently. Some of the most notable features are:</div>
-                                <a class="btn-demo btn-top" href="%2$s" target="_blank">Test Drive Pro</a>
+                                <a class="btn-demo btn-top" href="%2$s" target="_blank" rel="noopener noreferrer">Test Drive Pro</a>
                                 <ul class="t4bntusage-list">
                                     <li>Customization Made Effortless.</li>
                                     <li>7 impressive animation effects.</li>
@@ -107,9 +107,9 @@ if (!class_exists('T4BNT_Sidebar')) {
                                     <li>Fix the ticker at the top or bottom of the page.</li>
                                     <li>RTL (Right to Left) Language Support.</li>
                                     <li>Google Fonts and Font Awesome Support.</li>
-                                    <li>Click <a href="%3$s" target="_blank">here</a> to learn more...</li>
+                                    <li>Click <a href="%3$s" target="_blank" rel="noopener noreferrer">here</a> to learn more...</li>
                                 </ul>
-                                <a class="btn-demo" href="%4$s" target="_blank">Pro Demo</a>
+                                <a class="btn-demo" href="%4$s" target="_blank" rel="noopener noreferrer">Pro Demo</a>
                             </div>',
                             't4b-news-ticker'
                         ),
@@ -131,18 +131,18 @@ if (!class_exists('T4BNT_Sidebar')) {
                                 <li>T4B News Ticker</li>
                                 <li>Version: %1$s</li>
                                 <li>Scripts: PHP + CSS + JS</li>
-                                <li>Requires: WordPress 5.4+</li>
+                                <li>Requires: WordPress 6.0+</li>
                                 <li>First release: 29 December, 2014</li>
                                 <li>Last Update: %2$s</li>
-                                <li>By: <a href="%3$s" target="_blank">Realwebcare</a></li>
-                                <li>Facebook Page: <a href="%4$s" target="_blank">Realwebcare</a></li>
-                                <li>Need Help? <a href="%5$s" target="_blank">Support</a> | <a href="%6$s" target="_blank">Dedicated Support</a></li>
-                                <li>Like it? Please leave us a <a target="_blank" href="%7$s">★★★★★</a> rating. We highly appreciate your support!</li>
+                                <li>By: <a href="%3$s" target="_blank" rel="noopener noreferrer">Realwebcare</a></li>
+                                <li>Facebook Page: <a href="%4$s" target="_blank" rel="noopener noreferrer">Realwebcare</a></li>
+                                <li>Need Help? <a href="%5$s" target="_blank" rel="noopener noreferrer">Support</a> | <a href="%6$s" target="_blank" rel="noopener noreferrer">Dedicated Support</a></li>
+                                <li>Like it? Please leave us a <a target="_blank" rel="noopener noreferrer" href="%7$s">★★★★★</a> rating. We highly appreciate your support!</li>
                             </ul>',
                             't4b-news-ticker'
                         ),
-                        T4BNT_PLUGIN_VERSION,
-                        T4BNT_LAST_UPDATED,
+                        esc_html(T4BNT_PLUGIN_VERSION),
+                        esc_html(T4BNT_LAST_UPDATED),
                         esc_url('https://www.realwebcare.com/'),
                         esc_url('https://www.facebook.com/realwebcare'),
                         esc_url('https://wordpress.org/support/plugin/t4b-news-ticker/'),

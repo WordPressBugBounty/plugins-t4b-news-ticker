@@ -11,9 +11,13 @@
  * @link https://tareq.co Tareq Hasan
  * @example example/oop-example.php How to use the class
  *
- * @package T4B News Ticker v1.4.5 - 9 May, 2026
+ * @package T4B News Ticker v1.5.0 - 20 December, 2026
  * @link https://www.realwebcare.com/
  */
+if (!defined('ABSPATH')) {
+    exit;
+}
+
 if (!class_exists('T4BNT_WeDevs_Settings_API')):
     class T4BNT_WeDevs_Settings_API
     {
@@ -40,18 +44,85 @@ if (!class_exists('T4BNT_WeDevs_Settings_API')):
          */
         function admin_enqueue_scripts($hook)
         {
-            // Only load assets on the plugin's own admin pages.
-            // Top-level: toplevel_page_t4bnt-settings
-            $is_plugin_page = (
-                strpos($hook, 't4bnt-') !== false
-            );
-
-            if (!$is_plugin_page) {
+            if (!is_string($hook)) {
                 return;
             }
+
+            // Only load assets on the plugin's own admin pages.
+            // Top-level: toplevel_page_t4bnt-settings
+            if (strpos($hook, 't4bnt-') === false) {
+                return;
+            }
+
             wp_enqueue_script('jquery');
             wp_enqueue_script('t4bnt-admin', T4BNT_PLUGIN_URL . 'assets/js/t4bnt-admin.js', array('jquery'), T4BNT_PLUGIN_VERSION, array('in_footer' => true));
             wp_enqueue_style('t4bnt-admin', T4BNT_PLUGIN_URL . 'assets/css/t4bnt-admin.css', array(), T4BNT_PLUGIN_VERSION);
+
+            if (strpos($hook, 't4bnt-plugins') !== false) {
+                add_thickbox();
+                wp_enqueue_script('plugin-install');
+                wp_enqueue_script('updates');
+            }
+        }
+
+        /**
+         * Allowed HTML tags for late-escaping form controls via wp_kses().
+         *
+         * @return array
+         */
+        protected function get_allowed_form_html()
+        {
+            return array(
+                'fieldset' => array(),
+                'label' => array('for' => true),
+                'input' => array(
+                    'type' => true,
+                    'class' => true,
+                    'id' => true,
+                    'name' => true,
+                    'value' => true,
+                    'placeholder' => true,
+                    'min' => true,
+                    'max' => true,
+                    'step' => true,
+                    'checked' => true,
+                    'data-default-color' => true,
+                ),
+                'select' => array(
+                    'class' => true,
+                    'name' => true,
+                    'id' => true,
+                ),
+                'option' => array(
+                    'value' => true,
+                    'selected' => true,
+                ),
+                'textarea' => array(
+                    'rows' => true,
+                    'cols' => true,
+                    'class' => true,
+                    'id' => true,
+                    'name' => true,
+                    'placeholder' => true,
+                ),
+                'p' => array('class' => true),
+                'span' => array('class' => true, 'id' => true),
+                'a' => array(
+                    'class' => true,
+                    'style' => true,
+                    'title' => true,
+                    'href' => true,
+                    'data-target' => true,
+                    'data-input' => true,
+                    'data-tag' => true,
+                    'role' => true,
+                ),
+                'img' => array('src' => true, 'alt' => true),
+                'br' => array(),
+                'strong' => array(),
+                'h5' => array(),
+                'div' => array('class' => true, 'style' => true),
+            );
         }
         /**
          * Set settings sections
@@ -113,9 +184,9 @@ if (!class_exists('T4BNT_WeDevs_Settings_API')):
                 }
 
                 if (isset($section['desc']) && !empty($section['desc'])) {
-                    $section['desc'] = '<div class="inside">' . wp_kses_post($section['desc']) . '</div>';
-                    $callback = function () use ($section) {
-                        echo $section['desc']; // No need for esc_html() as wp_kses_post() already sanitizes it
+                    $section_desc = '<div class="inside">' . wp_kses_post($section['desc']) . '</div>';
+                    $callback = function () use ($section_desc) {
+                        echo wp_kses_post($section_desc);
                     };
                 } elseif (isset($section['callback'])) {
                     $callback = $section['callback'];
@@ -208,7 +279,7 @@ if (!class_exists('T4BNT_WeDevs_Settings_API')):
             $html .= $this->get_field_description($args);
 
             // Output the HTML
-            echo $html; // No escaping needed as all dynamic parts are already escaped
+            echo wp_kses($html, $this->get_allowed_form_html());
         }
 
         /**
@@ -263,7 +334,7 @@ if (!class_exists('T4BNT_WeDevs_Settings_API')):
             $html .= $this->get_field_description($args);
 
             // Output the HTML
-            echo $html; // No escaping needed as all dynamic parts are already escaped
+            echo wp_kses($html, $this->get_allowed_form_html());
         }
 
         /**
@@ -288,7 +359,7 @@ if (!class_exists('T4BNT_WeDevs_Settings_API')):
             $html .= '</fieldset>';
 
             // Output the HTML
-            echo $html; // No escaping needed as all dynamic parts are already escaped
+            echo wp_kses($html, $this->get_allowed_form_html());
         }
 
         /**
@@ -304,7 +375,7 @@ if (!class_exists('T4BNT_WeDevs_Settings_API')):
             $html .= sprintf('<input type="hidden" name="%1$s[%2$s]" value="" />', esc_attr($args['section']), esc_attr($args['id']));
 
             foreach ($args['options'] as $key => $label) {
-                $checked_value = isset($value[$key]) ? esc_attr($value[$key]) : '0';
+                $checked_value = (is_array($value) && isset($value[$key])) ? esc_attr($value[$key]) : '0';
 
                 $html .= sprintf('<label for="wpuf-%1$s[%2$s][%3$s]">', esc_attr($args['section']), esc_attr($args['id']), esc_attr($key));
                 $html .= sprintf(
@@ -322,7 +393,7 @@ if (!class_exists('T4BNT_WeDevs_Settings_API')):
             $html .= '</fieldset>';
 
             // Output the HTML
-            echo $html; // No escaping needed as all dynamic parts are already escaped
+            echo wp_kses($html, $this->get_allowed_form_html());
         }
 
         /**
@@ -345,7 +416,7 @@ if (!class_exists('T4BNT_WeDevs_Settings_API')):
             $html .= '</fieldset>';
 
             // Output the HTML
-            echo $html; // No escaping here because all dynamic parts are already escaped
+            echo wp_kses($html, $this->get_allowed_form_html());
         }
 
         /**
@@ -369,7 +440,7 @@ if (!class_exists('T4BNT_WeDevs_Settings_API')):
             $html .= $this->get_field_description($args);
 
             // Output the HTML
-            echo $html; // No escaping here because all dynamic parts are already escaped
+            echo wp_kses($html, $this->get_allowed_form_html());
         }
 
         /**
@@ -379,30 +450,39 @@ if (!class_exists('T4BNT_WeDevs_Settings_API')):
          */
         function callback_textarea($args)
         {
-            $value = esc_textarea($this->get_option($args['id'], $args['section'], $args['std']));
+            $value = $this->get_option($args['id'], $args['section'], $args['std']);
             $size = isset($args['size']) && !is_null($args['size']) ? $args['size'] : 'regular';
             $placeholder = empty($args['placeholder']) ? '' : ' placeholder="' . esc_attr($args['placeholder']) . '"';
-            if ($args['id'] == 'ticker_tag') {
-                $html = sprintf('<textarea rows="5" cols="55" class="%1$s-text" id="%3$s" name="%2$s[%3$s]"%4$s>%5$s</textarea>', esc_attr($size), esc_attr($args['section']), esc_attr($args['id']), esc_attr($placeholder), esc_attr($value));
-            } else {
-                $html = sprintf('<textarea rows="5" cols="55" class="%1$s-text" id="%2$s[%3$s]" name="%2$s[%3$s]"%4$s>%5$s</textarea>', esc_attr($size), esc_attr($args['section']), esc_attr($args['id']), esc_attr($placeholder), esc_attr($value));
-            }
+            $id_attr = ($args['id'] === 'ticker_tag') ? esc_attr($args['id']) : esc_attr($args['section'] . '[' . $args['id'] . ']');
+
+            $html = sprintf(
+                '<textarea rows="5" cols="55" class="%1$s-text" id="%2$s" name="%3$s[%4$s]"%5$s>%6$s</textarea>',
+                esc_attr($size),
+                $id_attr,
+                esc_attr($args['section']),
+                esc_attr($args['id']),
+                $placeholder,
+                esc_textarea($value)
+            );
 
             // Add the description field with escaping
             $html .= $this->get_field_description($args);
 
-            if ($args['id'] == 'ticker_tag') {
-                $tags = get_tags('orderby=count&order=desc&number=500');
-                $html .= '<a style="cursor:pointer" title="Choose from the most used tags" onclick="toggleVisibility(' . "'" . esc_attr($args['id']) . "_tags'" . ')"><img src="' . esc_url(T4BNT_PLUGIN_URL . 'assets/images/expand.png') . '" alt="expand"></a>
-                <span class="tags-list" id="' . esc_attr($args['id']) . '_tags">';
-                foreach ($tags as $tag) {
-                    $html .= '<a style="cursor:pointer" onclick="if(' . $args['id'] . '.value != ' . "''" . '){ var sep = ' . "', '" . '}else{var sep = ' . "''" . '} ' . esc_attr($args['id']) . '.value=' . esc_attr($args['id']) . '.value+sep+(this.rel);" rel="' . esc_attr($tag->name) . '">' . esc_attr($tag->name) . '</a>';
+            if ($args['id'] === 'ticker_tag') {
+                $tags = get_tags(array('orderby' => 'count', 'order' => 'desc', 'number' => 500));
+                $target_id = esc_attr($args['id'] . '_tags');
+                $html .= '<a class="t4bnt-toggle-tags" style="cursor:pointer" role="button" title="' . esc_attr__('Choose from the most used tags', 't4b-news-ticker') . '" data-target="' . $target_id . '"><img src="' . esc_url(T4BNT_PLUGIN_URL . 'assets/images/expand.png') . '" alt="' . esc_attr__('expand', 't4b-news-ticker') . '"></a>';
+                $html .= '<span class="tags-list" id="' . $target_id . '">';
+                if (is_array($tags)) {
+                    foreach ($tags as $tag) {
+                        $html .= '<a class="t4bnt-tag-item" style="cursor:pointer" role="button" data-input="' . esc_attr($args['id']) . '" data-tag="' . esc_attr($tag->name) . '">' . esc_html($tag->name) . '</a>';
+                    }
                 }
                 $html .= '</span>';
             }
 
             // Output the HTML
-            echo $html; // No escaping here because all dynamic parts are already escaped
+            echo wp_kses($html, $this->get_allowed_form_html());
         }
 
         /**
@@ -414,7 +494,7 @@ if (!class_exists('T4BNT_WeDevs_Settings_API')):
         function callback_html($args)
         {
             // Add the description field with escaping
-            echo $this->get_field_description($args);
+            echo wp_kses_post($this->get_field_description($args));
         }
 
         /**
@@ -460,7 +540,7 @@ if (!class_exists('T4BNT_WeDevs_Settings_API')):
             $html .= $this->get_field_description($args);
 
             // Output the HTML
-            echo $html; // No escaping here because all dynamic parts are already escaped
+            echo wp_kses($html, $this->get_allowed_form_html());
         }
 
         /**
@@ -478,7 +558,7 @@ if (!class_exists('T4BNT_WeDevs_Settings_API')):
             $html .= $this->get_field_description($args);
 
             // Output the HTML
-            echo $html; // No escaping here because all dynamic parts are already escaped
+            echo wp_kses($html, $this->get_allowed_form_html());
         }
 
         /**
@@ -496,7 +576,7 @@ if (!class_exists('T4BNT_WeDevs_Settings_API')):
             $html .= $this->get_field_description($args);
 
             // Output the HTML
-            echo $html; // No escaping here because all dynamic parts are already escaped
+            echo wp_kses($html, $this->get_allowed_form_html());
         }
 
         /**
@@ -515,7 +595,7 @@ if (!class_exists('T4BNT_WeDevs_Settings_API')):
             $html = wp_dropdown_pages($dropdown_args);
 
             // Output the HTML
-            echo $html; // No escaping here because all dynamic parts are already escaped
+            echo wp_kses($html, $this->get_allowed_form_html());
         }
 
         /**
@@ -525,7 +605,7 @@ if (!class_exists('T4BNT_WeDevs_Settings_API')):
          */
         function sanitize_options($options)
         {
-            if (!$options) {
+            if (!is_array($options) || empty($options)) {
                 return $options;
             }
             foreach ($options as $option_slug => $option_value) {
@@ -575,7 +655,7 @@ if (!class_exists('T4BNT_WeDevs_Settings_API')):
         function get_option($option, $section, $default = '')
         {
             $options = get_option($section);
-            if (isset($options[$option])) {
+            if (is_array($options) && isset($options[$option])) {
                 return $options[$option];
             }
             return $default;
@@ -595,7 +675,7 @@ if (!class_exists('T4BNT_WeDevs_Settings_API')):
                 return;
             }
             foreach ($this->settings_sections as $tab) {
-                $html .= sprintf('<a href="#%1$s" class="nav-tab" id="%1$s-tab">%2$s</a>', $tab['id'], $tab['title']);
+                $html .= sprintf('<a href="#%1$s" class="nav-tab" id="%1$s-tab">%2$s</a>', esc_attr($tab['id']), esc_html($tab['title']));
             }
             $html .= '</h2>';
             echo wp_kses_post($html);
@@ -611,7 +691,7 @@ if (!class_exists('T4BNT_WeDevs_Settings_API')):
             ?>
             <div class="metabox-holder">
                 <?php foreach ($this->settings_sections as $form) { ?>
-                    <div id="<?php echo $form['id']; ?>" class="group" style="display: none;">
+                    <div id="<?php echo esc_attr($form['id']); ?>" class="group" style="display: none;">
                         <form method="post" action="options.php">
                             <?php
                             do_action('t4bnt_form_top_' . $form['id'], $form);

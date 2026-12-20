@@ -6,10 +6,10 @@
  * Uses localStorage to remember the active tab, so the plugin interface maintains 
  * the user's last tab state even after a page reload or revisit.
  *
- * T4B News Ticker v1.4.5 - 9 May, 2026
+ * T4B News Ticker v1.5.0 - 20 December, 2026
  * by @realwebcare - https://www.realwebcare.com/
  */
-jQuery(document).ready(function ($) {
+jQuery(function ($) {
 	"use strict";
 
 	// Switches option sections
@@ -51,9 +51,9 @@ jQuery(document).ready(function ($) {
 			$(this).remove();
 		});
 	});
-	$('.nav-tab-wrapper a').click(function (evt) {
+	$('.nav-tab-wrapper a').on('click', function (evt) {
 		$('.nav-tab-wrapper a').removeClass('nav-tab-active');
-		$(this).addClass('nav-tab-active').blur();
+		$(this).addClass('nav-tab-active').trigger('blur');
 		var clicked_group = $(this).attr('href');
 		if (typeof (localStorage) != 'undefined') {
 			localStorage.setItem("t4bnt_activetab", $(this).attr('href'));
@@ -74,8 +74,8 @@ jQuery(document).ready(function ($) {
 			multiple: false
 		});
 		file_frame.on('select', function () {
-			attachment = file_frame.state().get('selection').first().toJSON();
-			self.prev('.wpsa-url').val(attachment.url).change();
+			var attachment = file_frame.state().get('selection').first().toJSON();
+			self.prev('.wpsa-url').val(attachment.url).trigger('change');
 		});
 		// Finally, open the modal
 		file_frame.open();
@@ -89,18 +89,18 @@ jQuery(document).ready(function ($) {
 	if (selected_effect === 'scroll') {$('.scroll_control, .scroll_speed').show();}
 	if (selected_effect === 'ticker') {$('.reveal_speed, .ticker_fadetime').show();}
 
-	$("select").change(function () {
-		var selected_effect = $("select[id='t4bnt_advance[ticker_effect]'] option:selected").val();
+	$("select[id='t4bnt_advance[ticker_effect]']").on('change', function () {
+		var effect = $(this).val();
 
-		if (selected_effect === 'slide' || selected_effect === 'fade') {
+		if (effect === 'slide' || effect === 'fade') {
 			$('.scroll_control, .scroll_speed, .reveal_speed').fadeOut();
 			$('.ticker_fadetime').fadeIn();
 		}
-		if (selected_effect === 'ticker') {
+		if (effect === 'ticker') {
 			$('.scroll_control, .scroll_speed').fadeOut();
 			$('.reveal_speed, .ticker_fadetime').fadeIn();
 		}
-		if (selected_effect === 'scroll') {
+		if (effect === 'scroll') {
 			$('.ticker_fadetime, .reveal_speed').fadeOut();
 			$('.scroll_control, .scroll_speed').fadeIn();
 		}
@@ -120,50 +120,70 @@ jQuery(document).ready(function ($) {
 		$('.ticker_custom').show();
 	}
 
-	$(".ticker_type input[type='radio']").change(function () {
-		var selected_tickerType = $("input[type='radio']:checked").val();
+	$(".ticker_type input[type='radio']").on('change', function () {
+		var tickerType = $(".ticker_type input[type='radio']:checked").val();
 
-		if (selected_tickerType === 'category') {
+		if (tickerType === 'category') {
 			$('.ticker_tag, .ticker_custom').fadeOut();
 			$('.ticker_cat, .ticker_postno, .ticker_order, .ticker_order_by, .title_length').fadeIn();
 		}
-		if (selected_tickerType === 'tag') {
+		if (tickerType === 'tag') {
 			$('.ticker_cat, .ticker_custom').fadeOut();
 			$('.ticker_tag, .ticker_postno, .ticker_order, .ticker_order_by, .title_length').fadeIn();
 		}
-		if (selected_tickerType === 'custom') {
+		if (tickerType === 'custom') {
 			$('.ticker_cat, .ticker_tag, .ticker_postno, .ticker_order, .ticker_order_by, .title_length').fadeOut();
 			$('.ticker_custom').fadeIn();
 		}
 	});
 
-	$(".copy-tooltip").click(function () {
+	// Delegated tag list toggle and insertion (replaces inline onclick handlers)
+	$(document).on('click', '.t4bnt-toggle-tags', function () {
+		var targetId = $(this).data('target');
+		if (targetId) {
+			var $target = $('#' + targetId);
+			$target.toggle();
+		}
+	});
+
+	$(document).on('click', '.t4bnt-tag-item', function () {
+		var inputId = $(this).data('input');
+		var tagName = $(this).data('tag');
+		if (!inputId || typeof tagName === 'undefined') {
+			return;
+		}
+		var $input = $('#' + inputId);
+		if ($input.length) {
+			var currentVal = $input.val();
+			var sep = currentVal !== '' ? ', ' : '';
+			$input.val(currentVal + sep + tagName);
+		}
+	});
+
+	$(".copy-tooltip").on('click', function () {
 		var shortcode = "[t4b-ticker]"; // Define the shortcode to copy
+		var $tooltip = $("#t4bntTooltip");
 
-		// Create a temporary input element
-		var tempInput = $("<input>");
-		$("body").append(tempInput);
-		tempInput.val(shortcode).select();
-		document.execCommand("copy");
-		tempInput.remove();
+		var showCopied = function () {
+			$tooltip.text("Copied!");
+			setTimeout(function () {
+				$tooltip.text("Click to Copy Shortcode!");
+			}, 2000);
+		};
 
-		// Update tooltip text
-		$("#t4bntTooltip").text("Copied!");
+		var fallbackCopy = function () {
+			var tempInput = $("<input>");
+			$("body").append(tempInput);
+			tempInput.val(shortcode).trigger('select');
+			document.execCommand("copy");
+			tempInput.remove();
+			showCopied();
+		};
 
-		// Reset tooltip text after 2 seconds
-		setTimeout(function () {
-			$("#t4bntTooltip").text("Click to Copy Shortcode!");
-		}, 2000);
+		if (navigator.clipboard && navigator.clipboard.writeText) {
+			navigator.clipboard.writeText(shortcode).then(showCopied).catch(fallbackCopy);
+		} else {
+			fallbackCopy();
+		}
 	});
 });
-
-function toggleVisibility(id) {
-	"use strict";
-	var e = document.getElementById(id);
-
-	if (e.style.display === 'block') {
-		e.style.display = 'none';
-	} else {
-		e.style.display = 'block';
-	}
-}

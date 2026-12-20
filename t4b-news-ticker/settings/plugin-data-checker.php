@@ -10,7 +10,7 @@
  * - Creates HTML markup for star ratings based on plugin ratings.
  * - Normalizes plugin slugs to ensure accurate file path resolution.
  *
- * @package T4B News Ticker v1.4.5 - 9 May, 2026
+ * @package T4B News Ticker v1.5.0 - 20 December, 2026
  * @link https://www.realwebcare.com/
  */
 if ( ! defined( 'ABSPATH' ) ) {
@@ -119,20 +119,20 @@ if( ! class_exists( 'T4BNT_Plugin_Checker' ) ) {
                     'action'  => 'plugin_information',
                     'request' => $args,
                 ),
-                esc_url('http://api.wordpress.org/plugins/info/1.2/')
+                esc_url_raw('https://api.wordpress.org/plugins/info/1.2/')
             );
     
             // Fetch data from API
             $response = wp_remote_get($api_url);
     
-            if (is_wp_error($response)) {
+            if (is_wp_error($response) || wp_remote_retrieve_response_code($response) !== 200) {
                 // Handle error
                 return new WP_Error('api_fetch_error', __('Failed to fetch plugin data.', 't4b-news-ticker'));
             }
     
             $plugin_data = json_decode(wp_remote_retrieve_body($response), true);
     
-            if (!empty($plugin_data)) {
+            if (!empty($plugin_data) && is_array($plugin_data)) {
                 // Cache the API response for 15 minutes (900 seconds)
                 set_transient($transient_key, $plugin_data, 900);
             }
@@ -150,25 +150,21 @@ if( ! class_exists( 'T4BNT_Plugin_Checker' ) ) {
          * @return array An associative array containing the compatibility text and CSS class.
          */
         public function t4bnt_plugin_compatibility_check( $data ) {
-            $plugin_compatibility = array();
-    
-            $compatible_text = isset( $data ) ? (
-                version_compare(get_bloginfo('version'), $data, '<=') ? 
-                __('Compatible with your version of WordPress', 't4b-news-ticker') : 
-                __('Untested with your version of WordPress', 't4b-news-ticker')
-            ) : __('Compatibility information not available', 't4b-news-ticker');
-    
-            if ( $compatible_text === 'Compatible with your version of WordPress' ) {
-                $compatible_class = 'compatible';
-            } elseif ( $compatible_text === 'Untested with your version of WordPress' ) {
-                $compatible_class = 'untested';
+            if ( is_string( $data ) && $data !== '' ) {
+                $is_compatible = version_compare( get_bloginfo( 'version' ), $data, '<=' );
+                if ( $is_compatible ) {
+                    $compatible_text  = __( 'Compatible with your version of WordPress', 't4b-news-ticker' );
+                    $compatible_class = 'compatible';
+                } else {
+                    $compatible_text  = __( 'Untested with your version of WordPress', 't4b-news-ticker' );
+                    $compatible_class = 'untested';
+                }
             } else {
+                $compatible_text  = __( 'Compatibility information not available', 't4b-news-ticker' );
                 $compatible_class = 'unavailable';
             }
-    
-            $plugin_compatibility = array( 'text' => $compatible_text, 'class' => $compatible_class );
-    
-            return $plugin_compatibility;
+
+            return array( 'text' => $compatible_text, 'class' => $compatible_class );
         }
 
         /**
@@ -229,9 +225,10 @@ if( ! class_exists( 'T4BNT_Plugin_Checker' ) ) {
          * @return string HTML markup for the star rating, including full, half, and empty stars.
          */
         public function t4bnt_star_rating_calculation( $rating ) {
-            $full_stars = floor( $rating ); // Calculate full stars
-            $half_star = ( $rating - $full_stars >= 0.5 ) ? 1 : 0; // Check if half star is needed
-            $empty_stars = 5 - ( $full_stars + $half_star ); // Calculate empty stars
+            $rating = max( 0.0, min( 5.0, (float) $rating ) );
+            $full_stars = (int) floor( $rating );
+            $half_star = ( $rating - $full_stars >= 0.5 ) ? 1 : 0;
+            $empty_stars = max( 0, 5 - ( $full_stars + $half_star ) );
             $star_rating_html = str_repeat( '<div class="star star-full" aria-hidden="true"></div>', $full_stars );
             if ( $half_star ) {
                 $star_rating_html .= '<div class="star star-half" aria-hidden="true"></div>';

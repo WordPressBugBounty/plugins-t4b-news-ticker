@@ -7,7 +7,7 @@
  * http://www.gnu.org/licenses/gpl.html
  *
  * Modified by @realwebcare v1.3.1
- * T4B News Ticker v1.4.5 - 9 May, 2026
+ * T4B News Ticker v1.5.0 - 20 December, 2026
  * by @realwebcare - https://www.realwebcare.com/
  */
 (function ($) {
@@ -23,12 +23,10 @@
 				$strip = $(strip);
 
 			$strip.addClass("newsticker");
-			$stripItems = $strip.find("li");
+			var $stripItems = $strip.find("li");
 
 			var stripWidth = 0,
-				// $mask = $strip.wrap("<div class='ticker-mask'></div>"),
-				$tickercontainer = $('.tickercontainer'),
-				// $tickercontainer = $strip.parent().wrap("<div class='t4bScroll-container'></div>").parent(),
+				$tickercontainer = $strip.closest('.tickercontainer'),
 				paused = false,
 				containerWidth = $strip.parent().parent().width(); //a.k.a. 'mask' width
 
@@ -105,49 +103,58 @@
 				updatePlayButton();
 			};
 
+			var prefersReducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+			var svgPrev = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" width="14" height="14" aria-hidden="true" focusable="false"><path fill="currentColor" d="M13 4l-6 6 6 6V4z"/></svg>';
+			var svgNext = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" width="14" height="14" aria-hidden="true" focusable="false"><path fill="currentColor" d="M7 4l6 6-6 6V4z"/></svg>';
+			var svgPause = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" width="14" height="14" aria-hidden="true" focusable="false"><path fill="currentColor" d="M5 4h3.5v12H5V4zm6.5 0H15v12h-3.5V4z"/></svg>';
+			var svgPlay = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" width="14" height="14" aria-hidden="true" focusable="false"><path fill="currentColor" d="M6 4l10 6-10 6V4z"/></svg>';
+
 			var updatePlayButton = function () {
+				if (!$pause || !$pause.length) {
+					return;
+				}
 				if (paused) {
-					$pause.text("Play");
+					$pause.attr('aria-label', 'Play ticker').html(svgPlay);
 				} else {
-					$pause.text("Pause");
+					$pause.attr('aria-label', 'Pause ticker').html(svgPause);
 				}
 			};
+
+			var $pause;
 
 			if (settings.showControls) {
 				var $controlsContainer = $('<div class="t4bScroll-controls"></div>')
 					.appendTo($tickercontainer);
 
-				var $prev = $('<div class="t4bScroll-prev">&lt;</div>')
+				$('<button type="button" class="t4bScroll-prev" aria-label="Previous item">' + svgPrev + '</button>')
 					.appendTo($controlsContainer)
-					.click(function () {
+					.on('click', function () {
 						previous.call($strip);
+						updatePlayButton();
 					});
 
-				var $pause = $('<div class="t4bScroll-role">Pause</div>')
+				$pause = $('<button type="button" class="t4bScroll-role" aria-label="Pause ticker">' + svgPause + '</button>')
 					.appendTo($controlsContainer)
-					.click(function () {
+					.on('click', function () {
 						togglePlay.call($strip);
 					});
 
-				var $next = $('<div class="t4bScroll-next">&gt;</div>')
+				$('<button type="button" class="t4bScroll-next" aria-label="Next item">' + svgNext + '</button>')
 					.appendTo($controlsContainer)
-					.click(function () {
+					.on('click', function () {
 						next.call($strip);
+						updatePlayButton();
 					});
-
-				updatePlayButton(); // Initialize the play button text
 			}
 
 			// calculate full width
 			$strip.width(10000); // temporary width to prevent inline elements wrapping to initial width of ul
-			$stripItems.each(function (i) {
+			$stripItems.each(function () {
 				stripWidth += $(this).outerWidth(true);
 			});
 
 			if (settings.showControls) {
-				/* const controlWidth = $controlsContainer.outerWidth(true);
-				stripWidth -= controlWidth; */
-				$('.ticker-news .tickercontainer .ticker-mask').css('width', '92%');
+				$tickercontainer.find('.ticker-mask').css('width', '92%');
 			}
 
 			$strip.width(stripWidth * $stripItems.length);
@@ -167,38 +174,41 @@
 					}
 				);
 			}
-			scrollnews(totalTravel, defTiming);
-			$tickercontainer.addClass("t4bScroll-playing");
-			/* On Mouse Over */
-			$strip.hover(
-				function () {
-					$(this).stop();
-				},
-				function () {
-					if (!paused) {
-						var offset = $(this).offset();
-						var residualSpace = offset.left + stripWidth;
-						var residualTime = residualSpace / settings.travelocity;
-						scrollnews(residualSpace, residualTime);
-					}
-				}
-			);
 
-			$stripItems.hover(
-				function () {
-					if (paused) {
-						var offset = $(this).offset();
-						var residualSpace = offset.left + stripWidth;
-						var residualTime = residualSpace / settings.travelocity;
-						scrollnews(residualSpace, residualTime);
-					}
-				},
-				function () {
-					if (paused) {
-						pause();
-					}
+			if (prefersReducedMotion) {
+				paused = true;
+				$strip.css('left', '0px');
+				$tickercontainer.addClass("t4bScroll-paused").removeClass("t4bScroll-playing");
+			} else {
+				scrollnews(totalTravel, defTiming);
+				$tickercontainer.addClass("t4bScroll-playing");
+			}
+
+			updatePlayButton();
+			/* On Mouse Over */
+			$strip.on('mouseenter', function () {
+				$(this).stop();
+			}).on('mouseleave', function () {
+				if (!paused) {
+					var offset = $(this).offset();
+					var residualSpace = offset.left + stripWidth;
+					var residualTime = residualSpace / settings.travelocity;
+					scrollnews(residualSpace, residualTime);
 				}
-			);
+			});
+
+			$stripItems.on('mouseenter', function () {
+				if (paused && !prefersReducedMotion) {
+					var offset = $(this).offset();
+					var residualSpace = offset.left + stripWidth;
+					var residualTime = residualSpace / settings.travelocity;
+					scrollnews(residualSpace, residualTime);
+				}
+			}).on('mouseleave', function () {
+				if (paused) {
+					pause();
+				}
+			});
 		});
 	};
 })(jQuery);

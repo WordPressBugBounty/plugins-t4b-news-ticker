@@ -1,5 +1,5 @@
 /**
- * T4B News Ticker v1.4.5 - 9 May, 2026
+ * T4B News Ticker v1.5.0 - 20 December, 2026
  * by @realwebcare - https://www.realwebcare.com/
  */
 .ticker-news {
@@ -107,36 +107,50 @@
 	top: 0;
 	right: 0;
 	margin: 0;
-	padding: 0;
+	padding: 0 4px;
 	width: 82px;
 	height: 38px;
+	display: flex;
+	align-items: center;
+	justify-content: flex-end;
+	gap: 2px;
+	box-sizing: border-box;
 }
 .tickercontainer .t4bScroll-prev,
 .tickercontainer .t4bScroll-role,
 .tickercontainer .t4bScroll-next {
-	background: url(../images/sprites.gif) no-repeat 1px 2px;
+	appearance: none;
+	-webkit-appearance: none;
+	background: transparent;
+	border: 1px solid #dcdcde;
+	border-radius: 2px;
+	color: #50575e;
 	cursor: pointer;
-	height: 25px;
-	position: absolute;
-	text-align: left;
-	text-indent: -9999px;
-	top: 50%;
-	transform: translateY(-50%);
+	width: 24px;
+	height: 24px;
+	margin: 0;
+	padding: 0;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	line-height: 1;
+	transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
 }
-.tickercontainer .t4bScroll-prev {
-	right: 55px;
-	width: 25px;
+.tickercontainer .t4bScroll-prev:hover,
+.tickercontainer .t4bScroll-role:hover,
+.tickercontainer .t4bScroll-next:hover {
+	background: #f0f0f1;
+	color: #1d2327;
+	border-color: #8c8f94;
 }
-.tickercontainer .t4bScroll-role {
-	background-position: -25px -24px;
-	right: 25px;
-	width: 25px;
+.tickercontainer .t4bScroll-prev:focus-visible,
+.tickercontainer .t4bScroll-role:focus-visible,
+.tickercontainer .t4bScroll-next:focus-visible {
+	outline: 2px solid #0073aa;
+	outline-offset: 1px;
 }
-.t4bScroll-playing .t4bScroll-role {
-	background-position: -25px 2px;
-}
-.tickercontainer .t4bScroll-next {
-	background-position: -100px 2px;
-	right: 0px;
-	width: 25px;
+@media (prefers-reduced-motion: reduce) {
+	.ticker-news .tickercontainer ul.newsticker {
+		left: 0;
+	}
 }

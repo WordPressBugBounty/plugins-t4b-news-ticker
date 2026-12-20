@@ -4,9 +4,6 @@ if ( ! defined( 'WP_UNINSTALL_PLUGIN' ) ) {
     exit;
 }
 
-// Load WordPress database access
-global $wpdb;
-
 // Retrieve user preference for data deletion.
 $t4bnt_general = get_option( 't4bnt_general', array() ); // Ensure it's an array
 $t4bnt_delall  = isset( $t4bnt_general['t4bnt_delall'] ) ? sanitize_text_field( $t4bnt_general['t4bnt_delall'] ) : 'off';

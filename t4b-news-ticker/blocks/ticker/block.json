@@ -1,0 +1,36 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "t4b-news-ticker/ticker",
+	"version": "1.5.0",
+	"title": "T4B News Ticker",
+	"category": "widgets",
+	"icon": "megaphone",
+	"description": "Display a scrolling news ticker using your global T4B Ticker settings.",
+	"keywords": ["news", "ticker", "breaking", "scroll", "t4b"],
+	"textdomain": "t4b-news-ticker",
+	"editorScript": "file:./index.js",
+	"editorStyle": "file:./editor.css",
+	"style": "t4bnt-style",
+	"attributes": {
+		"title": {
+			"type": "string",
+			"default": ""
+		},
+		"order": {
+			"type": "string",
+			"default": ""
+		},
+		"orderby": {
+			"type": "string",
+			"default": ""
+		},
+		"limit": {
+			"type": "integer",
+			"default": 0
+		}
+	},
+	"supports": {
+		"html": false
+	}
+}

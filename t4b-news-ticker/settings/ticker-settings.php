@@ -6,7 +6,7 @@
  * It utilizes the Settings API to create and manage settings sections, fields, and pages.
  * It also includes functionality for displaying a help page, adding menu items, and retrieving pages.
  * 
- * @package T4B News Ticker v1.4.5 - 9 May, 2026
+ * @package T4B News Ticker v1.5.0 - 20 December, 2026
  * @link https://www.realwebcare.com/
  */
 if (!defined('ABSPATH'))
@@ -76,13 +76,17 @@ if (!class_exists('T4BNT_Settings_Config')):
 
 		public function admin_menu()
 		{
+			$svg_icon = 'data:image/svg+xml;base64,' . base64_encode(
+				'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="black"><path d="M2 4h16v2H2V4zm0 4h12v2H2V8zm0 4h16v2H2v-2zm0 4h10v2H2v-2z"/></svg>'
+			);
+
 			add_menu_page(
 				esc_html__('T4B News Ticker', 't4b-news-ticker'),
 				esc_html__('T4B Ticker', 't4b-news-ticker'),
-				'administrator',
+				'manage_options',
 				't4bnt-settings',
 				array($this, 't4bnt_options_page'),
-				'dashicons-align-left',
+				$svg_icon,
 				66
 			);
 
@@ -91,7 +95,7 @@ if (!class_exists('T4BNT_Settings_Config')):
 				't4bnt-settings',
 				esc_html__('T4B News Ticker Options', 't4b-news-ticker'),
 				esc_html__('T4B News Ticker', 't4b-news-ticker'),
-				'administrator',
+				'manage_options',
 				't4bnt-settings',
 				array($this, 't4bnt_options_page')
 			);
@@ -101,7 +105,7 @@ if (!class_exists('T4BNT_Settings_Config')):
 				't4bnt-settings',
 				esc_html__('T4B News Ticker Guide', 't4b-news-ticker'),
 				esc_html__('Help', 't4b-news-ticker'),
-				'administrator',
+				'manage_options',
 				't4bnt-help',
 				array($this, 't4bnt_help_page')
 			);
@@ -109,12 +113,37 @@ if (!class_exists('T4BNT_Settings_Config')):
 			// Plugin Page
 			add_submenu_page(
 				't4bnt-settings',
-				__('RWC Plugins', 't4b-news-ticker'),
-				__('<span style="color:#E49024">Plugins</span>', 't4b-news-ticker'),
+				esc_html__('RWC Plugins', 't4b-news-ticker'),
+				'<span style="color:#E49024">' . esc_html__('Plugins', 't4b-news-ticker') . '</span>',
 				'manage_options',
 				't4bnt-plugins',
 				array($this, 't4bnt_plugins_page')
 			);
+		}
+
+		/**
+		 * Sanitize a checkbox value against 'on' / 'off'.
+		 *
+		 * @param mixed $value Input value.
+		 * @return string
+		 */
+		public function sanitize_checkbox_value($value)
+		{
+			return ($value === 'on') ? 'on' : 'off';
+		}
+
+		/**
+		 * Sanitize a value against an allowlist.
+		 *
+		 * @param mixed  $value   Input value.
+		 * @param array  $allowed Allowed values.
+		 * @param string $default Default fallback value.
+		 * @return string
+		 */
+		public function sanitize_allowlist($value, $allowed, $default)
+		{
+			$value = is_string($value) ? sanitize_text_field($value) : '';
+			return in_array($value, $allowed, true) ? $value : $default;
 		}
 
 		/**
@@ -161,7 +190,7 @@ if (!class_exists('T4BNT_Settings_Config')):
 						'desc' => __('Mark if you want to show News Ticker.', 't4b-news-ticker'),
 						'type' => 'checkbox',
 						'default' => 'on',
-						'sanitize_callback' => 'sanitize_text_field'
+						'sanitize_callback' => array($this, 'sanitize_checkbox_value')
 					),
 					array(
 						'name' => 'ticker_home',
@@ -169,7 +198,7 @@ if (!class_exists('T4BNT_Settings_Config')):
 						'desc' => __('Select if you want to show the News Ticker only in homepage.', 't4b-news-ticker'),
 						'type' => 'checkbox',
 						'default' => 'off',
-						'sanitize_callback' => 'sanitize_text_field'
+						'sanitize_callback' => array($this, 'sanitize_checkbox_value')
 					),
 					array(
 						'name' => 'ticker_taxon',
@@ -177,7 +206,7 @@ if (!class_exists('T4BNT_Settings_Config')):
 						'desc' => __('Select if you want to hide the ticker on tags and category archive page', 't4b-news-ticker'),
 						'type' => 'checkbox',
 						'default' => 'off',
-						'sanitize_callback' => 'sanitize_text_field'
+						'sanitize_callback' => array($this, 'sanitize_checkbox_value')
 					),
 					array(
 						'name' => 'ticker_title',
@@ -194,7 +223,7 @@ if (!class_exists('T4BNT_Settings_Config')):
 						'desc' => __('Select if you want to open link in new tab.', 't4b-news-ticker'),
 						'type' => 'checkbox',
 						'default' => 'off',
-						'sanitize_callback' => 'sanitize_text_field'
+						'sanitize_callback' => array($this, 'sanitize_checkbox_value')
 					),
 					array(
 						'name' => 'hide_notice',
@@ -202,7 +231,7 @@ if (!class_exists('T4BNT_Settings_Config')):
 						'desc' => __('Enable this option to hide the notification when the ticker is disabled or set to display only on the homepage but is not active there.', 't4b-news-ticker'),
 						'type' => 'checkbox',
 						'default' => 'on',
-						'sanitize_callback' => 'sanitize_text_field'
+						'sanitize_callback' => array($this, 'sanitize_checkbox_value')
 					),
 					array(
 						'name' => 't4bnt_delall',
@@ -210,7 +239,7 @@ if (!class_exists('T4BNT_Settings_Config')):
 						'desc' => __('Check this box to delete all plugin data upon uninstall.', 't4b-news-ticker'),
 						'type' => 'checkbox',
 						'default' => 'off',
-						'sanitize_callback' => 'sanitize_text_field'
+						'sanitize_callback' => array($this, 'sanitize_checkbox_value')
 					),
 					array(
 						'name' => 't4bnt_caution',
@@ -232,11 +261,13 @@ if (!class_exists('T4BNT_Settings_Config')):
 						'type' => 'radio',
 						'default' => 'category',
 						'options' => array(
-							'category' => 'Categories',
-							'tag' => 'Tags',
-							'custom' => 'Custom Text'
+							'category' => __('Categories', 't4b-news-ticker'),
+							'tag' => __('Tags', 't4b-news-ticker'),
+							'custom' => __('Custom Text', 't4b-news-ticker')
 						),
-						'sanitize_callback' => 'sanitize_text_field'
+						'sanitize_callback' => function ($value) {
+							return $this->sanitize_allowlist($value, array('category', 'tag', 'custom'), 'category');
+						}
 					),
 					array(
 						'name' => 'ticker_cat',
@@ -276,7 +307,9 @@ if (!class_exists('T4BNT_Settings_Config')):
 							'ASC' => __('Ascending', 't4b-news-ticker'),
 							'DESC' => __('Descending', 't4b-news-ticker')
 						),
-						'sanitize_callback' => 'sanitize_text_field'
+						'sanitize_callback' => function ($value) {
+							return $this->sanitize_allowlist($value, array('ASC', 'DESC'), 'DESC');
+						}
 					),
 					array(
 						'name' => 'ticker_order_by',
@@ -291,7 +324,9 @@ if (!class_exists('T4BNT_Settings_Config')):
 							'date' => __('Post Date', 't4b-news-ticker'),
 							'rand' => __('Random', 't4b-news-ticker')
 						),
-						'sanitize_callback' => 'sanitize_text_field'
+						'sanitize_callback' => function ($value) {
+							return $this->sanitize_allowlist($value, array('none', 'ID', 'name', 'date', 'rand'), 'date');
+						}
 					),
 					array(
 						'name' => 'title_length',
@@ -309,7 +344,8 @@ if (!class_exists('T4BNT_Settings_Config')):
 						'label' => __('News Ticker Custom Text', 't4b-news-ticker'),
 						'desc' => __('Enter custom text for your news ticker. One sentence with or without link per line.', 't4b-news-ticker'),
 						'type' => 'wysiwyg',
-						'default' => ''
+						'default' => '',
+						'sanitize_callback' => 'wp_kses_post'
 					),
 					array(
 						'name' => 't4bnt_gapcon',
@@ -325,12 +361,14 @@ if (!class_exists('T4BNT_Settings_Config')):
 						'type' => 'select',
 						'default' => 'scroll',
 						'options' => array(
-							'slide' => 'Slide',
-							'fade' => 'Fade',
-							'ticker' => 'Ticker',
-							'scroll' => 'Scroll'
+							'slide' => __('Slide', 't4b-news-ticker'),
+							'fade' => __('Fade', 't4b-news-ticker'),
+							'ticker' => __('Ticker', 't4b-news-ticker'),
+							'scroll' => __('Scroll', 't4b-news-ticker')
 						),
-						'sanitize_callback' => 'sanitize_text_field'
+						'sanitize_callback' => function ($value) {
+							return $this->sanitize_allowlist($value, array('slide', 'fade', 'ticker', 'scroll'), 'scroll');
+						}
 					),
 					array(
 						'name' => 'ticker_fadetime',
@@ -350,7 +388,7 @@ if (!class_exists('T4BNT_Settings_Config')):
 						'desc' => __('Mark if you want to show the News Ticker control buttons.', 't4b-news-ticker'),
 						'type' => 'checkbox',
 						'default' => 'off',
-						'sanitize_callback' => 'sanitize_text_field'
+						'sanitize_callback' => array($this, 'sanitize_checkbox_value')
 					),
 					array(
 						'name' => 'scroll_speed',
@@ -407,7 +445,11 @@ if (!class_exists('T4BNT_Settings_Config')):
 		 * @return void
 		 */
 		function t4bnt_options_page()
-		{ ?>
+		{
+			if (!current_user_can('manage_options')) {
+				wp_die(esc_html__('You do not have sufficient permissions to access this page.', 't4b-news-ticker'));
+			}
+			?>
 			<div class="t4bnt_settings_area">
 				<div class="wrap t4bnt_settings">
 					<h1 class="main-header"><?php esc_html_e('T4B News Ticker Options', 't4b-news-ticker'); ?></h1>
@@ -446,7 +488,7 @@ if (!class_exists('T4BNT_Settings_Config')):
 		public function t4bnt_plugins_page()
 		{
 			if (!current_user_can('manage_options')) {
-				wp_die(__('You do not have sufficient permissions to access this page.', 't4b-news-ticker'));
+				wp_die(esc_html__('You do not have sufficient permissions to access this page.', 't4b-news-ticker'));
 			}
 			require_once T4BNT_PLUGIN_PATH . 'inc/t4bnt-plugins.php';
 		}
@@ -465,22 +507,24 @@ if (!class_exists('T4BNT_Settings_Config')):
 			<div id="t4bnt-narration" class="postbox-container">
 				<div id="t4bntusage-note" class="t4bntusage-maincontent">
 					<div class="t4bnt"><?php
-					printf(
-						/* translators: %1$s: Opening HTML tag for heading, %2$s: Closing HTML tag for heading, %3$s: Opening paragraph tag, %4$s: Link to the YouTube video, %5$s: Contact Us link, %6$s: Closing paragraph tag, %7$s: Opening paragraph tag for feedback request, %8$s: Link to leave a review */
-						esc_html__('
-								%1$sWatch Our YouTube Tutorial for Easy Setup!%2$s
-								%3$sThere is a %4$s available that explains how the User Front-End plugin works. If you have any trouble understanding, feel free to %5$s at any time.%6$s
+					echo wp_kses_post(
+						sprintf(
+							/* translators: %1$s: Opening HTML tag for heading, %2$s: Closing HTML tag for heading, %3$s: Opening paragraph tag, %4$s: Link to the YouTube video, %5$s: Contact Us link, %6$s: Closing paragraph tag, %7$s: Opening paragraph tag for feedback request, %8$s: Link to leave a review */
+							__(
+								'%1$sWatch Our YouTube Tutorial for Easy Setup!%2$s
+								%3$sThere is a %4$s available that explains how the T4B News Ticker plugin works. If you have any trouble understanding, feel free to %5$s at any time.%6$s
 								%7$sWe greatly value your feedback! Please spare a moment to rate your recent experience with our plugin. Your input is highly appreciated and helps us improve. Thank you for your support!%8$s',
-							't4b-news-ticker'
-						),
-						'<h3>',
-						'</h3>',
-						'<p>',
-						'<a href="' . esc_url(admin_url("admin.php?page=t4bnt-help")) . '"> YouTube video</a>',
-						'<a href="' . esc_url("https://wordpress.org/support/plugin/t4b-news-ticker/") . '" target="_blank">Contact Us</a>',
-						'</p>',
-						'<p class="likeit">',
-						'<a target="_blank" href="' . esc_url("https://wordpress.org/support/plugin/t4b-news-ticker/reviews/?filter=5/#new-post") . '">&#9733;&#9733;&#9733;&#9733;&#9733;</a></p>',
+								't4b-news-ticker'
+							),
+							'<h3>',
+							'</h3>',
+							'<p>',
+							'<a href="' . esc_url(admin_url('admin.php?page=t4bnt-help')) . '">' . esc_html__('YouTube video', 't4b-news-ticker') . '</a>',
+							'<a href="' . esc_url('https://wordpress.org/support/plugin/t4b-news-ticker/') . '" target="_blank" rel="noopener noreferrer">' . esc_html__('Contact Us', 't4b-news-ticker') . '</a>',
+							'</p>',
+							'<p class="likeit">',
+							'<a target="_blank" rel="noopener noreferrer" href="' . esc_url('https://wordpress.org/support/plugin/t4b-news-ticker/reviews/?filter=5/#new-post') . '">&#9733;&#9733;&#9733;&#9733;&#9733;</a></p>'
+						)
 					); ?>
 					</div>
 				</div>
@@ -527,10 +571,9 @@ $t4bnt_Settings_Config = new T4BNT_Settings_Config();
 if (!function_exists('t4bnt_get_option')) {
 	function t4bnt_get_option($option, $section, $default = '')
 	{
-
 		$options = get_option($section);
 
-		if (isset($options[$option])) {
+		if (is_array($options) && isset($options[$option])) {
 			return $options[$option];
 		}
 

@@ -11,10 +11,12 @@
 	You should have received a copy of the GNU General Public License
 	along with jQuery News Ticker.  If not, see <http://www.gnu.org/licenses/>.
 
-	T4B News Ticker v1.4.5 - 9 May, 2026
+	T4B News Ticker v1.5.0 - 20 December, 2026
 	by @realwebcare - https://www.realwebcare.com/
 */
 (function ($) {
+	var t4bntInstanceCounter = 0;
+
 	$.fn.ticker = function (options) {
 		// Extend our default options with those provided.
 		// Note that the first arg to extend is an empty object -
@@ -22,12 +24,9 @@
 		var opts = $.extend({}, $.fn.ticker.defaults, options);
 
 		// check that the passed element is actually in the DOM
-		if ($(this).length == 0) {
-			if (window.console && window.console.log) {
+		if ($(this).length === 0) {
+			if (opts.debugMode && window.console && window.console.log) {
 				window.console.log('Element does not exist in DOM!');
-			}
-			else {
-				alert('Element does not exist in DOM!');
 			}
 			return false;
 		}
@@ -83,19 +82,15 @@
 			};
 
 			function getUniqID() {
-				var newDate = new Date;
-				return newDate.getTime();
+				t4bntInstanceCounter++;
+				var newDate = new Date();
+				return newDate.getTime() + '-' + t4bntInstanceCounter;
 			}
 
 			/* Function for handling debug and error messages */
 			function debugError(obj) {
-				if (opts.debugMode) {
-					if (window.console && window.console.log) {
-						window.console.log(obj);
-					}
-					else {
-						alert(obj);
-					}
+				if (opts.debugMode && window.console && window.console.log) {
+					window.console.log(obj);
 				}
 			}
 
@@ -116,16 +111,16 @@
 
 				$(settings.dom.wrapperID).append('<div id="' + settings.dom.tickerID.replace('#', '') + '" class="ticker"><div id="' + settings.dom.titleID.replace('#', '') + '" class="ticker-title"><span><!-- --></span></div><p id="' + settings.dom.contentID.replace('#', '') + '" class="' + typo + 'ticker-content"></p><div id="' + settings.dom.revealID.replace('#', '') + '" class="ticker-swipe"><span><!-- --></span></div></div>');
 				$(settings.dom.wrapperID).removeClass('no-js').addClass('ticker-wrapper has-js ' + opts.direction);
-				// hide the ticker
-				$(settings.dom.tickerElem + ',' + settings.dom.contentID).hide();
-				if (opts.displayType != 'fade' && opts.displayType != 'slide') {
-					// add mouse over on the content
-					$(settings.dom.contentID).mouseover(function () {
-						if (settings.paused == false) {
+				// hide the ticker content until ready
+				$(settings.dom.contentID).hide();
+				if (opts.displayType !== 'fade' && opts.displayType !== 'slide') {
+					// add hover handlers on the content
+					$(settings.dom.contentID).on('mouseenter', function () {
+						if (settings.paused === false) {
 							pauseTicker();
 						}
-					}).mouseout(function () {
-						if (settings.paused == false) {
+					}).on('mouseleave', function () {
+						if (settings.paused === false) {
 							restartTicker();
 						}
 					});
@@ -149,32 +144,43 @@
 								dataType: opts.feedType,
 								async: true,
 								success: function (data) {
-									count = 0;
+									var count = 0;
+									var xmlContent = null;
+									var xmlChannel = null;
+									var xmlItems = null;
 									// get the 'root' node
 									for (var a = 0; a < data.childNodes.length; a++) {
-										if (data.childNodes[a].nodeName == 'rss') {
+										if (data.childNodes[a].nodeName === 'rss') {
 											xmlContent = data.childNodes[a];
 										}
 									}
+									if (!xmlContent) {
+										debugError('Invalid XML feed: missing <rss> root node.');
+										return false;
+									}
 									// find the channel node
 									for (var i = 0; i < xmlContent.childNodes.length; i++) {
-										if (xmlContent.childNodes[i].nodeName == 'channel') {
+										if (xmlContent.childNodes[i].nodeName === 'channel') {
 											xmlChannel = xmlContent.childNodes[i];
 										}
 									}
+									if (!xmlChannel) {
+										debugError('Invalid XML feed: missing <channel> node.');
+										return false;
+									}
 									// for each item create a link and add the article title as the link text
 									for (var x = 0; x < xmlChannel.childNodes.length; x++) {
-										if (xmlChannel.childNodes[x].nodeName == 'item') {
+										if (xmlChannel.childNodes[x].nodeName === 'item') {
 											xmlItems = xmlChannel.childNodes[x];
-											var title, link = false;
+											var title = false, link = false;
 											for (var y = 0; y < xmlItems.childNodes.length; y++) {
-												if (xmlItems.childNodes[y].nodeName == 'title') {
+												if (xmlItems.childNodes[y].nodeName === 'title' && xmlItems.childNodes[y].lastChild) {
 													title = xmlItems.childNodes[y].lastChild.nodeValue;
 												}
-												else if (xmlItems.childNodes[y].nodeName == 'link') {
+												else if (xmlItems.childNodes[y].nodeName === 'link' && xmlItems.childNodes[y].lastChild) {
 													link = xmlItems.childNodes[y].lastChild.nodeValue;
 												}
-												if ((title !== false && title != '') && link !== false) {
+												if ((title !== false && title !== '') && link !== false) {
 													settings.newsArr['item-' + count] = {type: opts.titleText, content: '<a href="' + link + '">' + title + '</a>'};
 													count++;
 													title = false;
@@ -184,7 +190,7 @@
 										}
 									}
 									// quick check here to see if we actually have any content - log error if not
-									if (countSize(settings.newsArr < 1)) {
+									if (countSize(settings.newsArr) < 1) {
 										debugError('Couldn\'t find any content from the XML feed for the ticker to use!');
 										return false;
 									}
@@ -220,10 +226,19 @@
 
 				settings.contentLoaded = true;
 
+				var prefersReducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
 				// update the ticker content with the correct item
 				// insert news content into DOM
 				$(settings.dom.titleElem).html(settings.newsArr['item-' + settings.position].type);
 				$(settings.dom.contentID).html(settings.newsArr['item-' + settings.position].content);
+
+				if (prefersReducedMotion) {
+					var staticOffset = $(settings.dom.titleID).width() + 20;
+					$(settings.dom.revealID).hide();
+					$(settings.dom.contentID).css(opts.direction, staticOffset + 'px').css('opacity', '1').show();
+					return;
+				}
 
 				// set the next content item to be used - loop round if we are at the end of the content
 				if (settings.position == (countSize(settings.newsArr) - 1)) {
@@ -234,8 +249,8 @@
 				}
 
 				// get the values of content and set the time of the reveal (so all reveals have the same speed regardless of content size)
-				distance = $(settings.dom.contentID).width();
-				time = distance / opts.speed;
+				settings.distance = $(settings.dom.contentID).width();
+				settings.time = settings.distance / opts.speed;
 
 				// start the ticker animation						
 				revealContent();
@@ -267,8 +282,8 @@
 						$(settings.dom.revealElem).show(0, function () {
 							$(settings.dom.contentID).css(opts.direction, offset + 'px').show();
 							// set our animation direction
-							animationAction = opts.direction == 'right' ? {marginRight: distance + 'px'} : {marginLeft: distance + 'px'};
-							$(settings.dom.revealID).css('margin-' + opts.direction, '0px').delay(20).animate(animationAction, time, 'linear', postReveal);
+							var animationAction = opts.direction == 'right' ? {marginRight: settings.distance + 'px'} : {marginLeft: settings.distance + 'px'};
+							$(settings.dom.revealID).css('margin-' + opts.direction, '0px').delay(20).animate(animationAction, settings.time, 'linear', postReveal);
 						});
 					}
 				}
@@ -385,7 +400,7 @@
 		feedType: 'xml',
 		displayType: 'reveal',
 		htmlFeed: true,
-		debugMode: true,
+		debugMode: false,
 		titleText: 'Latest',
 		direction: 'ltr',
 		pauseOnItems: 3000,
